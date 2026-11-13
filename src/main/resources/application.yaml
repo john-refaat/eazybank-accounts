@@ -1,5 +1,8 @@
 server:
   port: 8080
+logging:
+  pattern:
+    console: ${CONSOLE_LOG_PATTERN:%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}) - %cyan(%msg%n)}
 spring:
   application:
     name: accounts
@@ -26,6 +29,12 @@ spring:
   config:
     import:
       - "optional:configserver:http://localhost:8071"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
 
 build:
   version: "3.0"

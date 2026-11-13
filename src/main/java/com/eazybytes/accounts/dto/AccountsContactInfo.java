@@ -1,13 +1,16 @@
 package com.eazybytes.accounts.dto;
 
+import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.util.Map;
 
+
 @ConfigurationProperties(prefix = "accounts")
-public record AccountsContactInfo(
-        String message,
-        Map<String, String> contactDetails,
-        String[] onCallSupport
-) {
+@Data
+public class  AccountsContactInfo {
+    private String message;
+    private Map<String, String> contactDetails;
+    private String[] onCallSupport;
+
 }

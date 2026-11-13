@@ -29,10 +29,13 @@ import java.util.stream.Collectors;
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(CustomerAlreadyExistsException.class)
-    public ProblemDetail handleCustomerAlreadyExistsException(CustomerAlreadyExistsException ex) {
+    public ProblemDetail handleCustomerAlreadyExistsException(CustomerAlreadyExistsException ex,
+                                                              WebRequest request) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
         problemDetail.setTitle("Customer Already Exists");
-        problemDetail.setInstance(URI.create("/api/v1/account"));
+        //"/api/v1/account"
+        problemDetail.setInstance(URI.create(request.getDescription(false)));
+        problemDetail.setProperty("Time", LocalDateTime.now().toString());
         return problemDetail;
     }
 

@@ -31,7 +31,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     @Transactional
-    public void createAccount(CustomerDto customerDto) {
+    public AccountDto createAccount(CustomerDto customerDto) {
         customerRepository.findByPhoneNumber(customerDto.getPhoneNumber())
                 .ifPresent(
                         x -> {throw new CustomerAlreadyExistsException("Customer already exists with phone number: " + customerDto.getPhoneNumber());});
@@ -44,7 +44,7 @@ public class AccountServiceImpl implements AccountService {
                 "SAVINGS",
                 "123 Main Street, Downtown Branch"
         );  
-        accountRepository.save(account);
+        return AccountMapper.mapToAccountDto(accountRepository.save(account), new AccountDto());
         
     }
 
@@ -61,25 +61,31 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public AccountDto getAccountByNumber(Long accountNumber) {
+        Account account = accountRepository.findById(accountNumber)
+                .orElseThrow(() -> new ResourceNotFoundException("Account", "account number", String.valueOf(accountNumber)));
+        return AccountMapper.mapToAccountDto(account, new AccountDto());
+    }
+
+    @Override
     @Transactional
-    public void updateAccount(CustomerDto customerDto) {
-        Customer customer = customerRepository.findByPhoneNumber(customerDto.getPhoneNumber())
-                .orElseThrow(() -> new ResourceNotFoundException("Customer", "phone number", customerDto.getPhoneNumber()));
+    public void updateAccount(Long accountNumber, CustomerDto customerDto) {
+        Account account = accountRepository.findById(accountNumber)
+                .orElseThrow(() -> new ResourceNotFoundException("Account", "account number", String.valueOf(accountNumber)));
 
-        customer.setName(customerDto.getName());
-        customer.setEmail(customerDto.getEmail());
 
-        Account account = accountRepository.findByCustomerId(customer.getCustomerId())
-                        .orElseThrow(() -> new ResourceNotFoundException(
-                                "Account",
-                                "customer id",
-                                String.valueOf(customer.getCustomerId())));
+        Customer customer = customerRepository.findById(account.getCustomerId())
+                .orElseThrow(() -> new ResourceNotFoundException("Customer"));
+
+        Customer updatedCustomer = CustomerMapper.mapToCustomer(customerDto, customer);
+
         if(customerDto.getAccount() != null) {
             account.setAccountType(customerDto.getAccount().getAccountType());
             account.setBranchAddress(customerDto.getAccount().getBranchAddress());
         }
 
-        customerRepository.save(customer);
+        customerRepository.save(updatedCustomer);
         accountRepository.save(account);
     }
 

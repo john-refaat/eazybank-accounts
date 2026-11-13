@@ -98,6 +98,28 @@ service provides CRUD operations for customer accounts and their associated info
 
 The application will start on port **8080** by default.
 
+### Running with Docker
+
+After building the image (see the [Docker](#docker) section), start a container with `docker run`:
+
+```bash
+docker run -d -p 8080:8080 --name accounts [docker_accout_username]/eazybank-accounts:tag
+```
+
+- `-d` runs the container in the background (detached mode)
+- `-p 8080:8080` maps port 8080 on the host to port 8080 in the container (`<host_port>:<container_port>`)
+- `--name accounts` gives the container a name so you can refer to it later
+
+Useful commands for managing the container:
+
+```bash
+docker ps                # list running containers
+docker logs -f accounts  # follow the application logs
+docker stop accounts     # stop the container
+docker start accounts    # start the stopped container again
+docker rm accounts       # remove the container
+```
+
 ### Access Points
 
 - **Application URL**: http://localhost:8080

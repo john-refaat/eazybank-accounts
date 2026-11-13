@@ -2,14 +2,13 @@ package com.eazybytes.accounts.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.GenericGenerator;
-import org.hibernate.annotations.NativeGenerator;
 
 /**
  * Author: john
  * Date: 8/20/26
  */
 @Entity
+@Table(name = "customers")
 @Getter
 @Setter
 @ToString

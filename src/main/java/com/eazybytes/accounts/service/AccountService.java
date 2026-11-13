@@ -1,14 +1,17 @@
 package com.eazybytes.accounts.service;
 
+import com.eazybytes.accounts.dto.AccountDto;
 import com.eazybytes.accounts.dto.CustomerDto;
 
 public interface AccountService {
 
-    void createAccount(CustomerDto customerDto);
+    AccountDto createAccount(CustomerDto customerDto);
 
     CustomerDto getAccount(String phoneNumber);
 
-    void updateAccount(CustomerDto customerDto);
+    AccountDto getAccountByNumber(Long accountNumber);
+
+    void updateAccount(Long accountNumber, CustomerDto customerDto);
 
     void deleteAccount(String phoneNumber);
 }

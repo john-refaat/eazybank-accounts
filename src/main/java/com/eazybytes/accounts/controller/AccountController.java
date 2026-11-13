@@ -1,5 +1,6 @@
 package com.eazybytes.accounts.controller;
 
+import com.eazybytes.accounts.dto.AccountDto;
 import com.eazybytes.accounts.dto.AccountsContactInfo;
 import com.eazybytes.accounts.dto.CustomerDto;
 import com.eazybytes.accounts.dto.ResponseDto;
@@ -16,8 +17,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
 
 /**
  * Author: john
@@ -49,10 +54,14 @@ public class AccountController {
             content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
     @PostMapping
-    @ResponseStatus(code = HttpStatus.CREATED)
-    public ResponseDto createAccount(@RequestBody @Valid CustomerDto customerDto) {
-        accountService.createAccount(customerDto);
-        return new ResponseDto("201", "Account Created!");
+    public ResponseEntity<ResponseDto> createAccount(@RequestBody @Valid CustomerDto customerDto) {
+        AccountDto createdAccount = accountService.createAccount(customerDto);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{accountNumber}")
+                .buildAndExpand(createdAccount.getAccountNumber())
+                .toUri();
+        return ResponseEntity.created(location)
+                .body(new ResponseDto("201", "Account Created!"));
     }
 
     @Operation(summary = "Get account details", description = "Get account details for a customer by phone number")
@@ -62,10 +71,12 @@ public class AccountController {
             @ApiResponse(responseCode = "404", description = "Account not found",
             content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
-    @GetMapping("/{phoneNumber}")
-    public CustomerDto getAccount(@Pattern(regexp = "^\\d{10}$", message = "Invalid phone number format")
-                                      @PathVariable String phoneNumber) {
-        return accountService.getAccount(phoneNumber);
+
+    @GetMapping("/{accountNumber}")
+    public AccountDto getAccountByAccountNumber(
+            @Pattern(regexp = "^\\d{10}$", message = "Invalid account number format")
+            @PathVariable String accountNumber) {
+        return accountService.getAccountByNumber(Long.valueOf(accountNumber));
     }
 
     @Operation(summary = "Update an existing account", description = "Update an existing account for a customer")
@@ -78,10 +89,13 @@ public class AccountController {
             @ApiResponse(responseCode = "500", description = "Internal server error",
             content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
-    @PutMapping
+    @PutMapping("/{accountNumber}")
     @ResponseStatus(code = HttpStatus.OK)
-    public ResponseDto updateAccount(@RequestBody @Valid CustomerDto customerDto) {
-        accountService.updateAccount(customerDto);
+    public ResponseDto updateAccount(
+            @Pattern(regexp = "^\\d{10}$", message = "Invalid account number format")
+            @PathVariable String accountNumber,
+            @RequestBody @Valid CustomerDto customerDto) {
+        accountService.updateAccount(Long.valueOf(accountNumber), customerDto);
         return new ResponseDto("200", "Account Updated!");
     }
 
